@@ -1,8 +1,88 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- SPDX-License-Identifier: GPL-2.0-or-later -->
 <resources>
-	<string name="camera">Camera</string>
+	<string name="app_name">Battery Monitor</string>
+	<string name="about">About</string>
+	<string name="licenses">Open-source licenses</string>
+	<string name="a11y_back">Back</string>
+	<string name="a11y_previous">Select previous period</string>
+	<string name="a11y_next">Select next period</string>
+	<string name="a11y_timeline">Battery temperature %1$s to %2$s, level %3$s to %4$s</string>
+	<string name="a11y_cpu">Highest %1$s</string>
+	<string name="clear">Clear selection</string>
+	<string name="retry">Try again</string>
+	<string name="copy">Copy</string>
 
+	<string name="now">Now</string>
+	<string name="history">History</string>
+	<string name="temperature">Temperature</string>
+	<string name="input_power">%1$s from the charger</string>
+	<string name="current">Current</string>
+	<string name="voltage">Voltage</string>
+	<string name="unknown">Unknown</string>
+	<string name="ago">%1$s ago</string>
+	<string name="now_axis">Now</string>
+	<string name="a11y_power">Power %1$s to %2$s</string>
+	<string name="cpu_use">CPU usage</string>
+	<string name="cpu_total">Total</string>
+
+	<string name="skin">Surface</string>
+	<string name="battery">Battery</string>
+	<string name="cpu">CPU</string>
+	<string name="throttled">Performance is reduced</string>
+	<string name="throttled_at">Slows down at %1$s</string>
+	<string name="level">Battery level</string>
+	<string name="charging">Charging</string>
+	<string name="full">Full</string>
+	<string name="not_charging">Connected, not charging</string>
+	<string name="plugged_discharging">Connected, discharging</string>
+	<string name="discharging">On battery</string>
+
+	<string name="range_day">24 hours</string>
+	<string name="range_days">3 days</string>
+	<string name="range_all">All</string>
+	<string name="last_day">Last 24 hours</string>
+	<string name="last_days">Last 3 days</string>
+	<string name="all_records">All records</string>
+	<string name="battery_temperature">Battery temperature</string>
+	<string name="legend_charging">Charging</string>
+
+	<string name="peaks">Warmest periods</string>
+	<string name="charging_at">Charging at %1$s</string>
+	<string name="used_at">Using %1$s</string>
+
+	<string name="hottest">Highest temperature</string>
+	<string name="from_to">%1$s to %2$s</string>
+	<string name="charging_power">Charging power</string>
+	<string name="used_power">Power use</string>
+	<string name="discharging_power">Discharging power</string>
+	<string name="usual">Usually %1$s</string>
+
+	<string name="apps">Battery use (estimated)</string>
+	<string name="screen_time_of">Screen time %1$s</string>
+	<plurals name="more_apps">
+		<item quantity="one">%1$d other app</item>
+		<item quantity="other">%1$d other apps</item>
+	</plurals>
+	<string name="standby">Standby</string>
+
+	<string name="device">Device</string>
+	<string name="screen_time">Screen time</string>
+	<string name="awake">Awake with screen off</string>
+	<string name="call">Phone call</string>
+	<string name="camera">Camera</string>
+	<string name="video">Video playback</string>
+	<string name="audio">Audio playback</string>
+	<string name="gps">GPS</string>
+	<string name="flashlight">Flashlight</string>
+	<string name="weak_signal">Weak mobile signal</string>
+
+	<string name="energy">Battery use</string>
+	<string name="cpu_time">CPU time</string>
+	<string name="data">Data</string>
+	<string name="processes">CPU time by process</string>
+	<string name="processes_since">Total since %1$s</string>
+	<string name="app_info">App info</string>
 	<string name="app_clone">%1$s (clone)</string>
 	<string name="uid_root">Kernel and root processes</string>
 	<string name="uid_system">Android System</string>
@@ -32,4 +112,28 @@
 	<string name="audio_service">Audio</string>
 	<string name="wifi">Wi‑Fi</string>
 	<string name="bluetooth">Bluetooth</string>
+
+	<string name="full_charge">Charge when full</string>
+	<string name="of_rated">%1$s of the rated capacity of %2$s</string>
+	<string name="reserved">Not used by the phone</string>
+	<string name="aged">Lost to aging</string>
+	<string name="cycles">Cycle count</string>
+
+	<string name="system_estimate">Capacity estimated by the system</string>
+	<string name="fulls">Fully charged</string>
+	<string name="hours_minutes">%1$d hr %2$d min</string>
+	<string name="hours">%1$d hr</string>
+	<string name="minutes">%1$d min</string>
+	<string name="seconds">%1$d s</string>
+
+	<string name="access">Allow access to system data</string>
+	<string name="access_body">You only need to do this once.</string>
+	<string name="access_adb">With a computer</string>
+	<string name="access_root">With root</string>
+	<string name="access_grant">Allow</string>
+	<string name="access_refused">Root access was denied</string>
+	<string name="empty">There is no battery history yet</string>
+	<string name="failed">The battery history cannot be read</string>
+	<string name="names">Show app names</string>
+	<string name="names_body">Requires access to the list of apps</string>
 </resources>

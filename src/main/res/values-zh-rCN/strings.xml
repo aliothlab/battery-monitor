@@ -1,8 +1,87 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- SPDX-License-Identifier: GPL-2.0-or-later -->
 <resources>
-	<string name="camera">相机</string>
+	<string name="app_name">电池监测</string>
+	<string name="about">关于</string>
+	<string name="licenses">开源许可</string>
+	<string name="a11y_back">返回</string>
+	<string name="a11y_previous">选择前一段时间</string>
+	<string name="a11y_next">选择后一段时间</string>
+	<string name="a11y_timeline">电池温度 %1$s 至 %2$s，电量 %3$s 至 %4$s</string>
+	<string name="a11y_cpu">最高 %1$s</string>
+	<string name="clear">取消选择</string>
+	<string name="retry">重试</string>
+	<string name="copy">复制</string>
 
+	<string name="now">实时</string>
+	<string name="history">历史</string>
+	<string name="temperature">温度</string>
+	<string name="input_power">充电器输入 %1$s</string>
+	<string name="current">电流</string>
+	<string name="voltage">电压</string>
+	<string name="unknown">未知</string>
+	<string name="ago">%1$s前</string>
+	<string name="now_axis">现在</string>
+	<string name="a11y_power">功率 %1$s 至 %2$s</string>
+	<string name="cpu_use">CPU 占用率</string>
+	<string name="cpu_total">合计</string>
+
+	<string name="skin">机身</string>
+	<string name="battery">电池</string>
+	<string name="cpu">CPU</string>
+	<string name="throttled">系统正在限制性能</string>
+	<string name="throttled_at">达到 %1$s 时限制性能</string>
+	<string name="level">电量</string>
+	<string name="charging">正在充电</string>
+	<string name="full">已充满</string>
+	<string name="not_charging">已接通电源，未充电</string>
+	<string name="plugged_discharging">已接通电源，正在放电</string>
+	<string name="discharging">使用电池</string>
+
+	<string name="range_day">24 小\u2060时</string>
+	<string name="range_days">3 天</string>
+	<string name="range_all">全部</string>
+	<string name="last_day">过去 24 小\u2060时</string>
+	<string name="last_days">过去 3 天</string>
+	<string name="all_records">全部记录</string>
+	<string name="battery_temperature">电池温度</string>
+	<string name="legend_charging">充电</string>
+
+	<string name="peaks">温度最高的时段</string>
+	<string name="charging_at">充电 %1$s</string>
+	<string name="used_at">耗电 %1$s</string>
+
+	<string name="hottest">最高温度</string>
+	<string name="from_to">%1$s 至 %2$s</string>
+	<string name="charging_power">充电功率</string>
+	<string name="used_power">耗电功率</string>
+	<string name="discharging_power">放电功率</string>
+	<string name="usual">平时 %1$s</string>
+
+	<string name="apps">用电比例（估算）</string>
+	<string name="screen_time_of">屏幕使用时间 %1$s</string>
+	<plurals name="more_apps">
+		<item quantity="other">其他 %1$d 个应用</item>
+	</plurals>
+	<string name="standby">待机</string>
+
+	<string name="device">设备</string>
+	<string name="screen_time">屏幕使用时间</string>
+	<string name="awake">息屏后未休眠</string>
+	<string name="call">通话</string>
+	<string name="camera">相机</string>
+	<string name="video">视频播放</string>
+	<string name="audio">音频播放</string>
+	<string name="gps">GPS</string>
+	<string name="flashlight">手电筒</string>
+	<string name="weak_signal">移动信号弱</string>
+
+	<string name="energy">用电比例</string>
+	<string name="cpu_time">CPU 时间</string>
+	<string name="data">流量</string>
+	<string name="processes">各进程占用的 CPU 时间</string>
+	<string name="processes_since">从%1$s 起累计</string>
+	<string name="app_info">应用信息</string>
 	<string name="app_clone">%1$s（分身）</string>
 	<string name="uid_root">内核和 root 进程</string>
 	<string name="uid_system">Android 系统</string>
@@ -33,5 +112,28 @@
 	<string name="wifi">Wi‑Fi</string>
 	<string name="bluetooth">蓝牙</string>
 
+	<string name="full_charge">充满时的电量</string>
+	<string name="of_rated">标称容量 %2$s 的 %1$s</string>
+	<string name="reserved">系统保留</string>
+	<string name="aged">老化</string>
+	<string name="cycles">循环次数</string>
+
+	<string name="system_estimate">系统估计的容量</string>
+	<string name="fulls">充满记录</string>
 	<!-- U+2060 prevents a line break within a unit. -->
+	<string name="hours_minutes">%1$d 小\u2060时 %2$d 分\u2060钟</string>
+	<string name="hours">%1$d 小\u2060时</string>
+	<string name="minutes">%1$d 分\u2060钟</string>
+	<string name="seconds">%1$d 秒</string>
+
+	<string name="access">授权读取系统数据</string>
+	<string name="access_body">只需授权一次。</string>
+	<string name="access_adb">用电脑授权</string>
+	<string name="access_root">用 root 授权</string>
+	<string name="access_grant">授权</string>
+	<string name="access_refused">未获得 root 权限</string>
+	<string name="empty">还没有电池记录</string>
+	<string name="failed">无法读取电池记录</string>
+	<string name="names">显示应用名称</string>
+	<string name="names_body">需要“获取应用列表”权限</string>
 </resources>
