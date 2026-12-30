@@ -108,7 +108,7 @@
 	<string name="process_kswapd">内存回收</string>
 	<string name="process_rcu">内核同步</string>
 	<string name="audio_service">音频</string>
-	<string name="wifi">Wi‑Fi</string>
+	<string name="wifi">WLAN</string>
 	<string name="bluetooth">蓝牙</string>
 
 	<string name="full_charge">充满时的电量</string>
