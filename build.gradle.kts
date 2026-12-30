@@ -1,0 +1,79 @@
+// SPDX-License-Identifier: GPL-2.0-or-later
+plugins {
+	alias(libs.plugins.android)
+	alias(libs.plugins.compose)
+}
+
+android {
+	namespace = "io.github.aliothlab.batterymonitor"
+	compileSdk {
+		version = release(37) { minorApiLevel = 2 }
+	}
+	buildToolsVersion = "37.0.0"
+
+	defaultConfig {
+		applicationId = "io.github.aliothlab.batterymonitor"
+		minSdk = 37
+		targetSdk = 37
+		versionCode = 1
+		versionName = "1.0"
+	}
+
+	buildTypes {
+		release {
+			isMinifyEnabled = true
+			isShrinkResources = true
+			proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"))
+			vcsInfo.include = false
+		}
+	}
+
+	// not used at runtime
+	packaging {
+		resources.excludes += listOf("META-INF/**", "kotlin/**", "DebugProbesKt.bin")
+	}
+
+	androidResources {
+		localeFilters += listOf("en", "zh-rCN")
+	}
+
+	dependenciesInfo {
+		includeInApk = false
+	}
+
+	lint {
+		abortOnError = true
+		warningsAsErrors = true
+		checkDependencies = true
+	}
+
+	testOptions {
+		unitTests {
+			isIncludeAndroidResources = true
+			all {
+				// render screenshots with hardware acceleration, like a device
+				it.systemProperty("robolectric.pixelCopyRenderMode", "hardware")
+				// Robolectric downloads its Android image itself, not through Gradle.
+				it.systemProperty("robolectric.dependency.repo.url", providers.gradleProperty("mavenMirror").get())
+			}
+		}
+	}
+}
+
+kotlin {
+	jvmToolchain(21)
+	compilerOptions {
+		allWarningsAsErrors = true
+	}
+}
+
+dependencies {
+	implementation(libs.activity)
+	implementation(platform(libs.compose.bom))
+	implementation(libs.material3)
+
+	testImplementation(platform(libs.compose.bom))
+	testImplementation(libs.compose.test)
+	testImplementation(libs.robolectric)
+	testImplementation(libs.junit)
+}
