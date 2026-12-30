@@ -21,8 +21,6 @@ App 读取系统提供的数据，不在后台运行，不联网。
 adb shell 'pm grant --user 0 io.github.aliothlab.batterymonitor android.permission.DUMP && pm grant --user 0 io.github.aliothlab.batterymonitor android.permission.PACKAGE_USAGE_STATS'
 ```
 
-国行小米还需要允许“获取应用列表”，否则不显示应用名称。
-
 ## 数值的含义
 
 | 名称 | 含义 |

@@ -1,17 +1,14 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 package io.github.aliothlab.batterymonitor.data
 
-import android.app.Application
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
 import android.content.pm.ApplicationInfo
 import android.content.pm.PackageInfo
-import android.content.pm.PermissionInfo
 import io.github.aliothlab.batterymonitor.R
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -116,24 +113,6 @@ class DataTest {
 		assertEquals(5240, ratedCapacity(sequenceOf("Power Profile: ", "  battery.capacity=5240.0", "  screen.on=100")))
 		for (line in listOf("  screen.on=100", "  battery.capacity=2.0")) assertNull(ratedCapacity(sequenceOf("Power Profile: ", line)))
 		assertTrue(PIXEL_CAPACITIES.values.all { it in 4_000..5_500 })
-	}
-
-	// Android has no other way to create a PermissionInfo.
-	@Suppress("DEPRECATION")
-	@Test
-	fun `access to the list of apps`() {
-		fun find(name: String?) = packages.find(10_300, null, name)
-		assertFalse(AppList.denied(context))
-		shadow.addPermissionInfo(PermissionInfo().apply {
-			name = AppList.PERMISSION
-			packageName = "com.lbe.security.miui"
-		})
-		assertTrue(AppList.denied(context))
-		// It is unknown whether they were removed.
-		assertEquals(AppInfo(10_300, "com.example.b", "com.example.b"), find("com.example.b"))
-		assertEquals(AppInfo(10_300, context.getString(R.string.apps_unknown), null), find(null))
-		shadowOf(context as Application).grantPermissions(AppList.PERMISSION)
-		assertFalse(AppList.denied(context))
 	}
 
 	@Test

@@ -9,11 +9,10 @@
 	<uses-permission
 		android:name="android.permission.PACKAGE_USAGE_STATS"
 		tools:ignore="ProtectedPermissions" />
-	<!-- For the names and icons of apps. The second permission only exists on phones sold in China. -->
+	<!-- For the names and icons of apps. -->
 	<uses-permission
 		android:name="android.permission.QUERY_ALL_PACKAGES"
 		tools:ignore="QueryAllPackagesPermission" />
-	<uses-permission android:name="com.android.permission.GET_INSTALLED_APPS" />
 
 	<application
 		android:name=".App"

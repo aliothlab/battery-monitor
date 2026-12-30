@@ -2,8 +2,6 @@
 package io.github.aliothlab.batterymonitor.ui
 
 import androidx.activity.compose.BackHandler
-import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -36,7 +34,6 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -62,10 +59,8 @@ import io.github.aliothlab.batterymonitor.core.Range
 import io.github.aliothlab.batterymonitor.core.Summary
 import io.github.aliothlab.batterymonitor.core.peaks
 import io.github.aliothlab.batterymonitor.core.summary
-import io.github.aliothlab.batterymonitor.data.AppList
 import io.github.aliothlab.batterymonitor.data.Records
 import io.github.aliothlab.batterymonitor.data.Store
-import kotlinx.coroutines.launch
 
 @Composable
 fun HistoryPage(store: Store, open: (Page) -> Unit, retry: () -> Unit) {
@@ -83,13 +78,6 @@ fun HistoryPage(store: Store, open: (Page) -> Unit, retry: () -> Unit) {
 
 	val peaks = remember(records, shown) { if (shown == null) emptyList() else records!!.history.peaks(shown, 3) }
 	val summary = remember(records, shown, selected) { shown?.let { records!!.estimate.summary(selected ?: it) } }
-	val context = LocalContext.current
-	val scope = rememberCoroutineScope()
-	var unnamed by remember { mutableStateOf(AppList.denied(context)) }
-	val request = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {
-		unnamed = AppList.denied(context)
-		if (!unnamed) scope.launch { store.load() }
-	}
 	val list = rememberLazyListState()
 	LaunchedEffect(selected) { if (selected != null) list.reveal(if (peaks.isEmpty()) 3 else 4) }
 	TabPage(R.string.history, open, list) {
@@ -109,12 +97,6 @@ fun HistoryPage(store: Store, open: (Page) -> Unit, retry: () -> Unit) {
 				}
 			}
 			if (summary != null) details(selected ?: shown, range.takeIf { selected == null }, summary, all, expanded, { expanded = true }, { select(null) }, open)
-			if (unnamed) item(key = "names") {
-				Column {
-					Gap()
-					Row(0, 1, stringResource(R.string.names), summary = stringResource(R.string.names_body), icon = { ListIcon(R.drawable.settings) }, onClick = { request.launch(AppList.PERMISSION) })
-				}
-			}
 		}
 	}
 }

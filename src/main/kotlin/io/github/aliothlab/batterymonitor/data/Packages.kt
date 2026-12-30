@@ -42,18 +42,14 @@ class Packages(private val context: Context) : Catalog {
 		return AppInfo(uid, if (isOwn(uid)) label else context.getString(R.string.app_clone, label), main)
 	}
 
-	/** An app that no longer has this [uid], or that is hidden from this app. */
+	/** An app that no longer has this [uid]. */
 	private fun missing(uid: Int, packageName: String?): AppInfo {
-		val hidden = AppList.denied(context)
-		if (packageName == null) return AppInfo(uid, context.getString(if (hidden) R.string.apps_unknown else R.string.apps_removed), null, !hidden)
+		if (packageName == null) return AppInfo(uid, context.getString(R.string.apps_removed), null, true)
 		val info = info(packageName)
 		val label = info?.loadLabel(pm)?.toString() ?: packageName
-		return when {
-			hidden -> AppInfo(uid, label, packageName)
-			// It has got another UID when it was installed again.
-			isOwn(uid) && info != null && info.flags and ApplicationInfo.FLAG_INSTALLED != 0 -> AppInfo(info.uid, label, packageName)
-			else -> AppInfo(uid, context.getString(R.string.app_removed, label), packageName, true)
-		}
+		// It has got another UID when it was installed again.
+		if (isOwn(uid) && info != null && info.flags and ApplicationInfo.FLAG_INSTALLED != 0) return AppInfo(info.uid, label, packageName)
+		return AppInfo(uid, context.getString(R.string.app_removed, label), packageName, true)
 	}
 
 	private fun isOwn(uid: Int) = uid / PER_USER == context.applicationInfo.uid / PER_USER

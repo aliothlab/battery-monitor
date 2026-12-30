@@ -35,7 +35,7 @@
 | 是否正在限制性能 | `PowerManager.getCurrentThermalStatus()` |
 | 设计容量和电芯容量 | 小米的 `/sys/class/xm_power/fg_master`，需要 root |
 
-用 `dumpsys` 读取的数据需要 `DUMP` 和 `PACKAGE_USAGE_STATS` 权限，用 adb 或 root 授权一次。国行小米还需要允许获取应用列表，否则无法显示应用名称。
+用 `dumpsys` 读取的数据需要 `DUMP` 和 `PACKAGE_USAGE_STATS` 权限，用 adb 或 root 授权一次。
 
 记录在显示“历史”和“电池”页时每 5 分钟更新一次。
 

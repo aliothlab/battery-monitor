@@ -89,7 +89,6 @@
 	<string name="uid_process">System process (UID %1$d)</string>
 	<string name="app_removed">%1$s (uninstalled)</string>
 	<string name="apps_removed">Uninstalled apps</string>
-	<string name="apps_unknown">Unknown apps</string>
 
 	<string name="process_system">System services</string>
 	<string name="process_surfaceflinger">Screen composition</string>
@@ -134,6 +133,4 @@
 	<string name="access_refused">Root access was denied</string>
 	<string name="empty">There is no battery history yet</string>
 	<string name="failed">The battery history cannot be read</string>
-	<string name="names">Show app names</string>
-	<string name="names_body">Requires access to the list of apps</string>
 </resources>

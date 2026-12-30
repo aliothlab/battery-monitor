@@ -88,7 +88,6 @@
 	<string name="uid_process">系统进程（UID %1$d）</string>
 	<string name="app_removed">%1$s（已卸载）</string>
 	<string name="apps_removed">已卸载的应用</string>
-	<string name="apps_unknown">未知应用</string>
 
 	<string name="process_system">系统服务</string>
 	<string name="process_surfaceflinger">画面合成</string>
@@ -134,6 +133,4 @@
 	<string name="access_refused">未获得 root 权限</string>
 	<string name="empty">还没有电池记录</string>
 	<string name="failed">无法读取电池记录</string>
-	<string name="names">显示应用名称</string>
-	<string name="names_body">需要“获取应用列表”权限</string>
 </resources>
