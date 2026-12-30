@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: GPL-2.0-or-later -->
+<resources>
+	<string name="camera">相机</string>
+
+	<string name="app_clone">%1$s（分身）</string>
+	<string name="uid_root">内核和 root 进程</string>
+	<string name="uid_system">Android 系统</string>
+	<string name="uid_process">系统进程（UID %1$d）</string>
+	<string name="app_removed">%1$s（已卸载）</string>
+	<string name="apps_removed">已卸载的应用</string>
+	<string name="apps_unknown">未知应用</string>
+
+	<string name="process_system">系统服务</string>
+	<string name="process_surfaceflinger">画面合成</string>
+	<string name="process_composer">显示输出</string>
+	<string name="process_codec">音视频编解码</string>
+	<string name="process_sensors">传感器</string>
+	<string name="process_thermal">温度控制</string>
+	<string name="process_netd">网络管理</string>
+	<string name="process_logd">系统日志</string>
+	<string name="process_statsd">系统统计</string>
+	<string name="process_vold">存储管理</string>
+	<string name="process_installd">应用安装</string>
+	<string name="process_dex2oat">应用优化</string>
+	<string name="process_zygote">应用启动</string>
+	<string name="process_servicemanager">进程间通信</string>
+	<string name="process_kworker">内核后台任务</string>
+	<string name="process_irq">硬件中断</string>
+	<string name="process_kswapd">内存回收</string>
+	<string name="process_rcu">内核同步</string>
+	<string name="audio_service">音频</string>
+	<string name="wifi">Wi‑Fi</string>
+	<string name="bluetooth">蓝牙</string>
+
+	<!-- U+2060 prevents a line break within a unit. -->
+</resources>

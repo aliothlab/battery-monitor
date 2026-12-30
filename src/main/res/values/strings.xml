@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: GPL-2.0-or-later -->
+<resources>
+	<string name="camera">Camera</string>
+
+	<string name="app_clone">%1$s (clone)</string>
+	<string name="uid_root">Kernel and root processes</string>
+	<string name="uid_system">Android System</string>
+	<string name="uid_process">System process (UID %1$d)</string>
+	<string name="app_removed">%1$s (uninstalled)</string>
+	<string name="apps_removed">Uninstalled apps</string>
+	<string name="apps_unknown">Unknown apps</string>
+
+	<string name="process_system">System services</string>
+	<string name="process_surfaceflinger">Screen composition</string>
+	<string name="process_composer">Display output</string>
+	<string name="process_codec">Media codecs</string>
+	<string name="process_sensors">Sensors</string>
+	<string name="process_thermal">Temperature control</string>
+	<string name="process_netd">Network management</string>
+	<string name="process_logd">System log</string>
+	<string name="process_statsd">System statistics</string>
+	<string name="process_vold">Storage management</string>
+	<string name="process_installd">App installation</string>
+	<string name="process_dex2oat">App optimization</string>
+	<string name="process_zygote">App startup</string>
+	<string name="process_servicemanager">Communication between processes</string>
+	<string name="process_kworker">Kernel background tasks</string>
+	<string name="process_irq">Hardware interrupts</string>
+	<string name="process_kswapd">Memory reclaim</string>
+	<string name="process_rcu">Kernel synchronization</string>
+	<string name="audio_service">Audio</string>
+	<string name="wifi">Wi‑Fi</string>
+	<string name="bluetooth">Bluetooth</string>
+</resources>

@@ -1,0 +1,143 @@
+// SPDX-License-Identifier: GPL-2.0-or-later
+package io.github.aliothlab.batterymonitor.data
+
+import android.app.Application
+import android.content.ComponentName
+import android.content.Context
+import android.content.Intent
+import android.content.IntentFilter
+import android.content.pm.ApplicationInfo
+import android.content.pm.PackageInfo
+import android.content.pm.PermissionInfo
+import io.github.aliothlab.batterymonitor.R
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.RuntimeEnvironment
+import org.robolectric.Shadows.shadowOf
+import org.robolectric.annotation.Config
+
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk = [37])
+class DataTest {
+	private val context: Context = RuntimeEnvironment.getApplication()
+	private val shadow = shadowOf(context.packageManager)
+	private val packages = Packages(context)
+
+	private fun install(uid: Int, name: String, label: String? = null, launcher: Boolean = false) {
+		shadow.installPackage(PackageInfo().apply {
+			packageName = name
+			applicationInfo = ApplicationInfo().also {
+				it.packageName = name
+				it.uid = uid
+				it.nonLocalizedLabel = label
+			}
+		})
+		if (launcher) ComponentName(name, "Main").let {
+			shadow.addActivityIfNotPresent(it)
+			shadow.addIntentFilterForActivity(it, IntentFilter(Intent.ACTION_MAIN).apply { addCategory(Intent.CATEGORY_LAUNCHER) })
+		}
+		shadow.setPackagesForUid(uid, *(context.packageManager.getPackagesForUid(uid).orEmpty().toSet() + name).toTypedArray())
+	}
+
+	@Test
+	fun `an app with several packages is the one with a launcher icon`() {
+		install(10_200, "com.example.a", "A")
+		install(10_200, "com.example.b", "B", launcher = true)
+		install(10_201, "com.example.d", "D")
+		install(10_201, "com.example.c", "C")
+		assertEquals(AppInfo(10_200, "B", "com.example.b"), packages.find(10_200, null, null))
+		assertEquals("com.example.c", packages.find(10_201, null, null).packageName)
+	}
+
+	@Test
+	fun `apps of another user are clones`() {
+		install(1_010_200, "com.example.a", "A")
+		assertEquals(context.getString(R.string.app_clone, "A"), packages.find(1_010_200, null, null).label)
+	}
+
+	@Test
+	fun `removed apps`() {
+		install(10_300, "com.example.a", "A")
+		shadow.setPackagesForUid(10_300)
+		// The system has kept the data.
+		shadow.getInternalMutablePackageInfo("com.example.a").applicationInfo!!.flags = 0
+		assertEquals(AppInfo(10_300, context.getString(R.string.app_removed, "A"), "com.example.a", true), packages.find(10_300, null, "com.example.a"))
+		assertEquals(AppInfo(10_301, context.getString(R.string.app_removed, "com.example.b"), "com.example.b", true), packages.find(10_301, null, "com.example.b"))
+		assertEquals(AppInfo(10_302, context.getString(R.string.apps_removed), null, true), packages.find(10_302, null, null))
+	}
+
+	@Test
+	fun `an app that was installed again has another UID`() {
+		install(10_310, "com.example.a", "A")
+		assertEquals(packages.find(10_310, null, null), packages.find(10_309, null, "com.example.a"))
+		assertEquals(context.getString(R.string.app_removed, "A"), packages.find(1_010_309, null, "com.example.a").label)
+	}
+
+	@Test
+	fun `UIDs of the same app and removed apps without a name are combined`() {
+		install(10_310, "com.example.a", "A")
+		val names = mapOf(10_309 to "com.example.a", 10_320 to "com.example.b", 10_321 to "com.example.b", 1_010_321 to "com.example.b")
+		val uids = listOf(1_013, 1_041, 10_309, 10_310, 10_320, 10_321, 10_330, 10_331, 1_010_321)
+		assertEquals(
+			mapOf(1_013 to 1_013, 1_041 to 1_041, 10_309 to 10_310, 10_310 to 10_310, 10_320 to 10_320, 10_321 to 10_320, 10_330 to 10_330, 10_331 to 10_330, 1_010_321 to 1_010_321),
+			uids.associateWith { packages.find(it, "audioserver", names[it]) }.combined(),
+		)
+	}
+
+	@Test
+	fun `UIDs without an app`() {
+		assertEquals(context.getString(R.string.uid_root), packages.find(0, "kworker", null).label)
+		install(1_000, "android")
+		assertEquals(AppInfo(1_000, context.getString(R.string.uid_system), null), packages.find(1_000, "system", null))
+		assertEquals(context.getString(R.string.audio_service), packages.find(1_041, "audioserver", null).label)
+		assertEquals("exampled", packages.find(1_999, "exampled", null).label)
+		assertEquals(context.getString(R.string.uid_process, 1_999), packages.find(1_999, null, null).label)
+	}
+
+	@Test
+	fun `the purpose of processes`() {
+		install(10_200, "com.example.a", "A")
+		assertEquals(Owner("A", "com.example.a"), packages.owner("com.example.a:remote"))
+		assertEquals(Owner("example", null), packages.owner("example"))
+		assertEquals(R.string.process_system, purpose("system"))
+		assertNull(purpose("system_app"))
+		assertEquals(R.string.process_irq, purpose("irq/341-example"))
+		assertEquals(R.string.process_kswapd, purpose("kswapd0"))
+		assertEquals(R.string.process_composer, purpose("vendor.qti.hardware.display.composer-service"))
+	}
+
+	@Test
+	fun `the rated capacity`() {
+		assertEquals(5240, ratedCapacity(sequenceOf("Power Profile: ", "  battery.capacity=5240.0", "  screen.on=100")))
+		for (line in listOf("  screen.on=100", "  battery.capacity=2.0")) assertNull(ratedCapacity(sequenceOf("Power Profile: ", line)))
+		assertTrue(PIXEL_CAPACITIES.values.all { it in 4_000..5_500 })
+	}
+
+	// Android has no other way to create a PermissionInfo.
+	@Suppress("DEPRECATION")
+	@Test
+	fun `access to the list of apps`() {
+		fun find(name: String?) = packages.find(10_300, null, name)
+		assertFalse(AppList.denied(context))
+		shadow.addPermissionInfo(PermissionInfo().apply {
+			name = AppList.PERMISSION
+			packageName = "com.lbe.security.miui"
+		})
+		assertTrue(AppList.denied(context))
+		// It is unknown whether they were removed.
+		assertEquals(AppInfo(10_300, "com.example.b", "com.example.b"), find("com.example.b"))
+		assertEquals(AppInfo(10_300, context.getString(R.string.apps_unknown), null), find(null))
+		shadowOf(context as Application).grantPermissions(AppList.PERMISSION)
+		assertFalse(AppList.denied(context))
+	}
+
+	@Test
+	fun `both permissions are granted for the current user`() = assertEquals(
+		"pm grant --user 0 ${context.packageName} android.permission.DUMP && pm grant --user 0 ${context.packageName} android.permission.PACKAGE_USAGE_STATS", context.grant,
+	)
+}
