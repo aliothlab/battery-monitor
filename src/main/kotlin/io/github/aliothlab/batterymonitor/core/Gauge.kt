@@ -19,3 +19,9 @@ data class Gauge(val design: Int, val cell: Int) {
 		private const val MICRO = 100_000
 	}
 }
+
+/** Reads the current in µA and the voltage in µV between the charger and the phone, one per line, and returns the power in W. Null if nothing is received. */
+fun chargerPower(text: String): Double? {
+	val (current, voltage) = text.lines().mapNotNull { it.trim().toLongOrNull() }.takeIf { it.size == 2 } ?: return null
+	return if (current > 0 && voltage > 0) current / 1e6 * (voltage / 1e6) else null
+}
