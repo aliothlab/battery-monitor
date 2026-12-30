@@ -11,7 +11,9 @@
 
 App 读取系统提供的数据，不在后台运行，不联网。
 
-## 授权
+## 安装
+
+从 [Releases](https://github.com/aliothlab/battery-monitor/releases) 下载并安装 `battery-monitor.apk`。
 
 系统不允许在设置中授予读取这些数据的权限，需要授权一次。有 root 时可以在 App 中授权，否则在电脑上运行：
 
