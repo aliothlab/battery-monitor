@@ -132,6 +132,9 @@
 	<string name="access_root">用 root 授权</string>
 	<string name="access_grant">授权</string>
 	<string name="access_refused">未获得 root 权限</string>
+	<string name="access_off">“应用使用情况数据”已关闭</string>
+	<string name="access_off_body">打开后才能读取电池记录。</string>
+	<string name="access_settings">打开设置</string>
 	<string name="empty">还没有电池记录</string>
 	<string name="failed">无法读取电池记录</string>
 </resources>

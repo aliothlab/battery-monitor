@@ -53,7 +53,7 @@ class Live(private val source: Source, private val catalog: Catalog, private val
 	suspend fun follow(): Unit = coroutineScope {
 		load = null
 		launch { repeat(FAST) { measure() } }
-		while (!source.allowed()) delay(FAST)
+		while (source.access() != AccessState.ALLOWED) delay(FAST)
 		launch {
 			repeat(SLOW) {
 				temperatures = attempt { source.temperatures() }

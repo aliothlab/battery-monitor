@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 package io.github.aliothlab.batterymonitor.data
 
+import android.app.AppOpsManager
+import android.app.Application
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
@@ -133,6 +135,19 @@ class DataTest {
 		assertEquals(5240, ratedCapacity(sequenceOf("Power Profile: ", "  battery.capacity=5240.0", "  screen.on=100")))
 		for (line in listOf("  screen.on=100", "  battery.capacity=2.0")) assertNull(ratedCapacity(sequenceOf("Power Profile: ", line)))
 		assertTrue(PIXEL_CAPACITIES.values.all { it in 4_000..5_500 })
+	}
+
+	@Test
+	fun `usage access can be turned off in the settings`() {
+		val source = AndroidSource(context)
+		fun turn(mode: Int) = shadowOf(context.getSystemService(AppOpsManager::class.java)).setMode(AppOpsManager.OPSTR_GET_USAGE_STATS, context.applicationInfo.uid, context.packageName, mode)
+		turn(AppOpsManager.MODE_ALLOWED)
+		assertEquals(AccessState.DENIED, source.access())
+		shadowOf(context as Application).grantPermissions(*PERMISSIONS.toTypedArray())
+		for ((mode, state) in mapOf(AppOpsManager.MODE_DEFAULT to AccessState.ALLOWED, AppOpsManager.MODE_IGNORED to AccessState.OFF, AppOpsManager.MODE_ALLOWED to AccessState.ALLOWED)) {
+			turn(mode)
+			assertEquals(state, source.access())
+		}
 	}
 
 	@Test

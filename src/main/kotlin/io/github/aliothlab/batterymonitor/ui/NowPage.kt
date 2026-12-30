@@ -23,6 +23,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import io.github.aliothlab.batterymonitor.R
 import io.github.aliothlab.batterymonitor.core.Trace
+import io.github.aliothlab.batterymonitor.data.AccessState
 import io.github.aliothlab.batterymonitor.data.Battery
 import io.github.aliothlab.batterymonitor.data.FAST
 import io.github.aliothlab.batterymonitor.data.Live
@@ -34,7 +35,7 @@ import kotlin.math.abs
 @Composable
 fun NowPage(live: Live, store: Store, open: (Page) -> Unit) = TabPage(R.string.now, open) {
 	live.battery?.let { item(key = "power") { Power(it, live.power, live.input) } }
-	if (!store.allowed) item(key = "access") { Access(store) }
+	if (store.access != AccessState.ALLOWED) item(key = "access") { Access(store) }
 	item(key = "temperature") { GroupLabel(stringResource(R.string.temperature)) }
 	heat(live)
 	live.load?.let { total ->

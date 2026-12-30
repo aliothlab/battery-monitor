@@ -22,6 +22,7 @@ import io.github.aliothlab.batterymonitor.data.AppInfo
 import io.github.aliothlab.batterymonitor.data.Battery
 import io.github.aliothlab.batterymonitor.data.Catalog
 import io.github.aliothlab.batterymonitor.data.Live
+import io.github.aliothlab.batterymonitor.data.AccessState
 import io.github.aliothlab.batterymonitor.data.Owner
 import io.github.aliothlab.batterymonitor.data.Packages
 import io.github.aliothlab.batterymonitor.data.Root
@@ -33,7 +34,7 @@ import kotlinx.coroutines.awaitCancellation
 
 /** A phone with the given state. */
 class FakeSource : Source {
-	var allowed = true
+	var access = AccessState.ALLOWED
 	/** Whether root access is granted. */
 	var root = true
 	var battery: Battery? = Battery(36, BatteryManager.BATTERY_STATUS_DISCHARGING, false, 36.9f, -.413, 3.92)
@@ -52,7 +53,7 @@ class FakeSource : Source {
 
 	var gauge: Gauge? = Gauge(5_100, 4_905)
 
-	override fun allowed() = allowed
+	override fun access() = access
 
 	/** Time in milliseconds, which passes with every measurement of the battery. */
 	var time = 0L
@@ -94,7 +95,7 @@ class FakeSource : Source {
 	}
 
 	override suspend fun root() = if (root) object : Root {
-		override suspend fun allow() = true.also { allowed = true }
+		override suspend fun allow() = true.also { access = AccessState.ALLOWED }
 
 		override suspend fun gauge() = gauge
 

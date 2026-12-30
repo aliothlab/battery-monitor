@@ -26,6 +26,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import io.github.aliothlab.batterymonitor.R
+import io.github.aliothlab.batterymonitor.data.AccessState
 import io.github.aliothlab.batterymonitor.data.Live
 import io.github.aliothlab.batterymonitor.data.Records
 import io.github.aliothlab.batterymonitor.data.Store
@@ -63,7 +64,7 @@ private val WIDE = 600.dp
 fun LazyListScope.records(store: Store, retry: () -> Unit, content: (Records) -> Unit) {
 	val records = store.records
 	when {
-		!store.allowed -> item(key = "access") { Access(store) }
+		store.access != AccessState.ALLOWED -> item(key = "access") { Access(store) }
 		records != null -> content(records)
 		store.failed -> item(key = "failed") { Message(stringResource(R.string.failed), stringResource(R.string.retry), retry) }
 		else -> item(key = "loading") { Box(Modifier.fillMaxWidth().height(280.dp), Alignment.Center) { CircularProgressIndicator() } }

@@ -132,6 +132,9 @@
 	<string name="access_root">With root</string>
 	<string name="access_grant">Allow</string>
 	<string name="access_refused">Root access was denied</string>
+	<string name="access_off">App usage data is turned off</string>
+	<string name="access_off_body">Turn it on to read the battery history.</string>
+	<string name="access_settings">Open settings</string>
 	<string name="empty">There is no battery history yet</string>
 	<string name="failed">The battery history cannot be read</string>
 </resources>

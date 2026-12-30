@@ -18,6 +18,7 @@ import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.test.core.app.ActivityScenario
 import io.github.aliothlab.batterymonitor.core.Temperatures
+import io.github.aliothlab.batterymonitor.data.AccessState
 import io.github.aliothlab.batterymonitor.data.Battery
 import org.junit.Assert.assertEquals
 import org.junit.Rule
@@ -126,11 +127,19 @@ class LayoutTest {
 
 	@Test
 	@Config(qualifiers = "zh-rCN-w412dp-h892dp-xhdpi")
-	fun `Chinese, not allowed`() = state("zh-access", R.string.access) { allowed = false }
+	fun `Chinese, not allowed`() = state("zh-access", R.string.access) { access = AccessState.DENIED }
 
 	@Test
 	@Config(qualifiers = "en-rUS-w360dp-h640dp-night-xhdpi", fontScale = 2f)
-	fun `English, not allowed, large text`() = state("en200-access", R.string.access) { allowed = false }
+	fun `English, not allowed, large text`() = state("en200-access", R.string.access) { access = AccessState.DENIED }
+
+	@Test
+	@Config(qualifiers = "zh-rCN-w412dp-h892dp-xhdpi")
+	fun `Chinese, turned off`() = state("zh-off", R.string.access_off) { access = AccessState.OFF }
+
+	@Test
+	@Config(qualifiers = "en-rUS-w360dp-h640dp-night-xhdpi", fontScale = 2f)
+	fun `English, turned off, large text`() = state("en200-off", R.string.access_off) { access = AccessState.OFF }
 
 	@Test
 	@Config(qualifiers = "zh-rCN-w412dp-h892dp-xhdpi")

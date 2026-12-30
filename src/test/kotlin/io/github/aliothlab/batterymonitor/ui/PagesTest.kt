@@ -1,7 +1,9 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 package io.github.aliothlab.batterymonitor.ui
 
+import android.net.Uri
 import android.os.BatteryManager
+import android.provider.Settings
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
@@ -39,6 +41,7 @@ import io.github.aliothlab.batterymonitor.core.Range
 import io.github.aliothlab.batterymonitor.core.Temperatures
 import io.github.aliothlab.batterymonitor.core.peaks
 import io.github.aliothlab.batterymonitor.core.summary
+import io.github.aliothlab.batterymonitor.data.AccessState
 import io.github.aliothlab.batterymonitor.data.Battery
 import io.github.aliothlab.batterymonitor.sample
 import org.junit.Rule
@@ -46,6 +49,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
+import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 
 @RunWith(RobolectricTestRunner::class)
@@ -158,7 +162,7 @@ class PagesTest {
 	@Test
 	fun `access with root`() {
 		start {
-			allowed = false
+			access = AccessState.DENIED
 			root = false
 		}
 		reach(text(R.string.access_grant))
@@ -172,10 +176,26 @@ class PagesTest {
 
 	@Test
 	fun `access with adb continues automatically`() {
-		start { allowed = false }
+		start { access = AccessState.DENIED }
 		open(R.string.history)
 		waitFor(text(R.string.access))
-		app.phone.allowed = true
+		app.phone.access = AccessState.ALLOWED
+		waitFor(text(R.string.range_day))
+	}
+
+	@Test
+	fun `usage access that was turned off`() {
+		val scenario = home()
+		scenario.moveToState(Lifecycle.State.CREATED)
+		app.phone.access = AccessState.OFF
+		scenario.moveToState(Lifecycle.State.RESUMED)
+		waitFor(text(R.string.access_off))
+		check(count(R.string.access_grant) == 0)
+		screen.onNode(hasText(text(R.string.access_settings))).performClick()
+		screen.waitForIdle()
+		val intent = shadowOf(app).nextStartedActivity
+		check(intent.action == Settings.ACTION_USAGE_ACCESS_SETTINGS && intent.data == Uri.parse("package:${app.packageName}"))
+		app.phone.access = AccessState.ALLOWED
 		waitFor(text(R.string.range_day))
 	}
 

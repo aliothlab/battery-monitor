@@ -2,6 +2,7 @@
 package io.github.aliothlab.batterymonitor.data
 
 import android.Manifest
+import android.app.AppOpsManager
 import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
@@ -39,10 +40,20 @@ data class Battery(val level: Int, val status: Int, val plugged: Boolean, val te
 	val power = if (current != null && voltage != null) current * voltage else null
 }
 
+/** Whether the system lets the app read its data, as decided by DumpUtils.checkDumpAndUsageStatsPermission(). */
+enum class AccessState {
+	ALLOWED,
+
+	/** One of the [PERMISSIONS] is missing. */
+	DENIED,
+
+	/** The user has turned off usage access in the settings, which has priority over the permission. */
+	OFF,
+}
+
 /** The battery data of the system. */
 interface Source {
-	/** Whether this app has the required [PERMISSIONS]. */
-	fun allowed(): Boolean
+	fun access(): AccessState
 
 	/** Does not require permissions. */
 	fun battery(): Battery?
@@ -83,7 +94,7 @@ interface Root : Closeable {
 	suspend fun load(): CpuLoad<String>?
 }
 
-/** Required by DumpUtils.checkDumpAndUsageStatsPermission(). They can only be granted with adb or root. */
+/** They can only be granted with adb or root. The settings do not grant PACKAGE_USAGE_STATS, they can only deny its use. */
 val PERMISSIONS = listOf(Manifest.permission.DUMP, Manifest.permission.PACKAGE_USAGE_STATS)
 
 /** Grants the [PERMISSIONS] to this app. */
@@ -92,10 +103,15 @@ val Context.grant: String
 
 class AndroidSource(private val context: Context) : Source {
 	private val manager = context.getSystemService(BatteryManager::class.java)
+	private val ops = context.getSystemService(AppOpsManager::class.java)
 	private val preferences = context.getSharedPreferences("battery", Context.MODE_PRIVATE)
 	private val sign = CurrentSign(preferences.getInt(SIGN, 0))
 
-	override fun allowed() = PERMISSIONS.all { context.checkSelfPermission(it) == PackageManager.PERMISSION_GRANTED }
+	override fun access() = when {
+		PERMISSIONS.any { context.checkSelfPermission(it) != PackageManager.PERMISSION_GRANTED } -> AccessState.DENIED
+		ops.checkOpNoThrow(AppOpsManager.OPSTR_GET_USAGE_STATS, context.applicationInfo.uid, context.packageName) in listOf(AppOpsManager.MODE_ALLOWED, AppOpsManager.MODE_DEFAULT) -> AccessState.ALLOWED
+		else -> AccessState.OFF
+	}
 
 	private fun state() = context.registerReceiver(null, IntentFilter(Intent.ACTION_BATTERY_CHANGED))
 

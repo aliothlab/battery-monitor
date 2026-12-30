@@ -46,7 +46,7 @@ class Records(
 
 /** The records displayed by the pages. They are only updated while the app is visible. */
 class Store(private val source: Source, private val catalog: Catalog) {
-	var allowed by mutableStateOf(source.allowed())
+	var access by mutableStateOf(source.access())
 		private set
 	var records by mutableStateOf<Records?>(null)
 		private set
@@ -60,16 +60,17 @@ class Store(private val source: Source, private val catalog: Catalog) {
 	private var loaded = -REFRESH
 
 	/** Waits until the app is allowed to read the records. */
-	suspend fun access() {
-		while (!allowed) {
+	suspend fun awaitAccess() {
+		while (true) {
+			access = source.access()
+			if (access == AccessState.ALLOWED) return
 			delay(SECOND)
-			allowed = source.allowed()
 		}
 	}
 
 	/** Updates the records until it is cancelled. */
 	suspend fun follow() {
-		access()
+		awaitAccess()
 		// Not updated while they were not displayed.
 		if (SystemClock.elapsedRealtime() - loaded >= MINUTE) loaded = -REFRESH
 		while (true) {
@@ -111,11 +112,11 @@ class Store(private val source: Source, private val catalog: Catalog) {
 		gauge = source.root()?.use { it.gauge() } ?: gauge
 	}
 
-	/** Returns whether root access has been granted. */
+	/** Grants the permissions with root. Returns whether this was possible. */
 	suspend fun allow(): Boolean {
 		val granted = source.root()?.use { it.allow() } == true
-		allowed = source.allowed()
-		return granted && allowed
+		access = source.access()
+		return granted && access != AccessState.DENIED
 	}
 
 	private companion object {

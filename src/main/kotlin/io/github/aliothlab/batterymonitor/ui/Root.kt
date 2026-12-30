@@ -39,7 +39,7 @@ fun Root(store: Store, live: Live, icons: Icons) = Theme {
 	LaunchedEffect(now) {
 		lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
 			if (now) {
-				launch { store.access() }
+				launch { store.awaitAccess() }
 				live.follow()
 			} else store.follow()
 		}
