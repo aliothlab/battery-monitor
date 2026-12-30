@@ -7,6 +7,8 @@ import android.content.Intent
 import android.content.IntentFilter
 import android.content.pm.ApplicationInfo
 import android.content.pm.PackageInfo
+import android.os.UserHandle
+import android.os.UserManager
 import io.github.aliothlab.batterymonitor.R
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
@@ -17,6 +19,16 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
+import org.robolectric.annotation.Implementation
+import org.robolectric.annotation.Implements
+import org.robolectric.shadows.ShadowUserManager
+
+/** Robolectric does not have the names of Android for apps in a profile. */
+@Implements(UserManager::class)
+class Badges : ShadowUserManager() {
+	@Implementation
+	fun getBadgedLabelForUser(label: CharSequence, user: UserHandle): CharSequence = "Work $label"
+}
 
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [37])
@@ -52,15 +64,18 @@ class DataTest {
 	}
 
 	@Test
-	fun `apps of another user are clones`() {
+	@Config(shadows = [Badges::class])
+	fun `apps of profiles and other users`() {
 		install(10_200, "com.example.a", "A")
 		// Android only allows apps to look up the UIDs of their own user.
 		assertNull(context.packageManager.getPackagesForUid(1_010_200))
-		fun clone(uid: Int, label: String, packageName: String?) = AppInfo(uid, context.getString(R.string.app_clone, label), packageName)
-		assertEquals(clone(1_010_200, "A", "com.example.a"), packages.find(1_010_200, null, null))
+		fun other(uid: Int, label: String, packageName: String?) = AppInfo(uid, context.getString(R.string.app_other_user, label), packageName)
+		assertEquals(other(1_010_200, "A", "com.example.a"), packages.find(1_010_200, null, null))
 		// not installed by this user
-		assertEquals(clone(1_010_201, "com.example.b", "com.example.b"), packages.find(1_010_201, null, "com.example.b"))
-		assertEquals(clone(1_010_202, context.getString(R.string.app_unknown), null), packages.find(1_010_202, null, null))
+		assertEquals(other(1_010_201, "com.example.b", "com.example.b"), packages.find(1_010_201, null, "com.example.b"))
+		assertEquals(other(1_010_202, context.getString(R.string.app_unknown), null), packages.find(1_010_202, null, null))
+		shadowOf(context.getSystemService(UserManager::class.java)).addProfile(0, 10, "Work", 0)
+		assertEquals("Work A", packages.find(1_010_200, null, null).label)
 	}
 
 	@Test

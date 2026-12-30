@@ -82,7 +82,7 @@
 	<string name="processes">各进程占用的 CPU 时间</string>
 	<string name="processes_since">从%1$s 起累计</string>
 	<string name="app_info">应用信息</string>
-	<string name="app_clone">%1$s（分身）</string>
+	<string name="app_other_user">%1$s（其他用户）</string>
 	<string name="uid_root">内核和 root 进程</string>
 	<string name="uid_system">Android 系统</string>
 	<string name="uid_process">系统进程（UID %1$d）</string>

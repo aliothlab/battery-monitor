@@ -6,6 +6,8 @@ import android.content.pm.ApplicationInfo
 import android.content.pm.PackageManager
 import android.graphics.drawable.Drawable
 import android.os.Process
+import android.os.UserHandle
+import android.os.UserManager
 import io.github.aliothlab.batterymonitor.R
 import io.github.aliothlab.batterymonitor.core.PER_USER
 
@@ -29,6 +31,7 @@ interface Catalog {
 
 class Packages(private val context: Context) : Catalog {
 	private val pm = context.packageManager
+	private val users = context.getSystemService(UserManager::class.java)
 
 	override fun find(uid: Int, process: String?, packageName: String?): AppInfo {
 		val id = uid % PER_USER
@@ -43,8 +46,12 @@ class Packages(private val context: Context) : Catalog {
 		return if (isOwn(uid)) AppInfo(uid, label, main) else foreign(uid, label, main)
 	}
 
-	/** An app of another user. */
-	private fun foreign(uid: Int, label: String, packageName: String?) = AppInfo(uid, context.getString(R.string.app_clone, label), packageName)
+	/** An app of another user. Android has its own names for those in a profile, for example for work. */
+	private fun foreign(uid: Int, label: String, packageName: String?): AppInfo {
+		val user = UserHandle.getUserHandleForUid(uid)
+		val badged = if (user in users.userProfiles) pm.getUserBadgedLabel(label, user).toString() else label
+		return AppInfo(uid, if (badged != label) badged else context.getString(R.string.app_other_user, label), packageName)
+	}
 
 	/** An app that this user has not installed with this [uid]. */
 	private fun missing(uid: Int, packageName: String?): AppInfo {

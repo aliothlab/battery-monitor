@@ -83,7 +83,7 @@
 	<string name="processes">CPU time by process</string>
 	<string name="processes_since">Total since %1$s</string>
 	<string name="app_info">App info</string>
-	<string name="app_clone">%1$s (clone)</string>
+	<string name="app_other_user">%1$s (other user)</string>
 	<string name="uid_root">Kernel and root processes</string>
 	<string name="uid_system">Android System</string>
 	<string name="uid_process">System process (UID %1$d)</string>
