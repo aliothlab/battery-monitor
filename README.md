@@ -33,7 +33,7 @@ adb shell 'pm grant --user 0 io.github.aliothlab.batterymonitor android.permissi
 | 老化 | 电芯已经损失的容量 |
 | 系统保留 | 电芯能储存、但手机没有使用的容量，通常称为“锁容” |
 
-## 构建
+## 编译
 
 需要 JDK 27 和 Android SDK：
 
@@ -43,6 +43,6 @@ gradle testDebugUnitTest lintRelease assembleRelease
 
 各种情况的预期结果见[测试矩阵](test-plan.md)。
 
-## 许可
+## 许可证
 
-GPL-2.0-or-later
+[GPL-2.0-or-later](LICENSE)
