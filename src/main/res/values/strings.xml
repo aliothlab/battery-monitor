@@ -58,7 +58,7 @@
 	<string name="discharging_power">Discharging power</string>
 	<string name="usual">Usually %1$s</string>
 
-	<string name="apps">Battery use (estimated)</string>
+	<string name="apps">Share of battery use (estimated)</string>
 	<string name="screen_time_of">Screen time %1$s</string>
 	<plurals name="more_apps">
 		<item quantity="one">%1$d other app</item>
@@ -77,7 +77,7 @@
 	<string name="flashlight">Flashlight</string>
 	<string name="weak_signal">Weak mobile signal</string>
 
-	<string name="energy">Battery use</string>
+	<string name="energy">Share of battery use</string>
 	<string name="cpu_time">CPU time</string>
 	<string name="data">Data</string>
 	<string name="processes">CPU time by process</string>
