@@ -51,6 +51,8 @@ android {
 		unitTests {
 			isIncludeAndroidResources = true
 			all {
+				// Robolectric loads native libraries.
+				it.jvmArgs("--enable-native-access=ALL-UNNAMED")
 				// render screenshots with hardware acceleration, like a device
 				it.systemProperty("robolectric.pixelCopyRenderMode", "hardware")
 				// Robolectric downloads its Android image itself, not through Gradle.
@@ -61,7 +63,6 @@ android {
 }
 
 kotlin {
-	jvmToolchain(21)
 	compilerOptions {
 		allWarningsAsErrors = true
 	}

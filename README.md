@@ -35,7 +35,7 @@ adb shell 'pm grant --user 0 io.github.aliothlab.batterymonitor android.permissi
 
 ## 构建
 
-需要 JDK 21 和 Android SDK：
+需要 JDK 27 和 Android SDK：
 
 ```
 gradle testDebugUnitTest lintRelease assembleRelease
