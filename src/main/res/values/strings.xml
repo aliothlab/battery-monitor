@@ -88,6 +88,7 @@
 	<string name="uid_system">Android System</string>
 	<string name="uid_process">System process (UID %1$d)</string>
 	<string name="app_removed">%1$s (uninstalled)</string>
+	<string name="app_unknown">Unknown app</string>
 	<string name="apps_removed">Uninstalled apps</string>
 
 	<string name="process_system">System services</string>

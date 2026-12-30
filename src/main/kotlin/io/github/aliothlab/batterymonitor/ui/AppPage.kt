@@ -34,6 +34,7 @@ import io.github.aliothlab.batterymonitor.core.MINUTE
 import io.github.aliothlab.batterymonitor.core.Period
 import io.github.aliothlab.batterymonitor.core.cpu
 import io.github.aliothlab.batterymonitor.data.Records
+import io.github.aliothlab.batterymonitor.data.isOwn
 
 /** What an app has used in [period]. */
 @Composable
@@ -78,7 +79,7 @@ fun AppPage(records: Records, uid: Int, period: Period, onBack: () -> Unit) {
 			val process = processes[it]
 			Row(it, processes.size, process.label ?: process.name, context.share(process.share), process.name.takeIf { process.label != null })
 		}
-		if (app.packageName != null && !app.removed) item(key = "settings") {
+		if (app.packageName != null && !app.removed && isOwn(uid)) item(key = "settings") {
 			Column {
 				Gap()
 				Row(0, 1, stringResource(R.string.app_info), icon = { ListIcon(R.drawable.settings) }, onClick = {

@@ -53,8 +53,14 @@ class DataTest {
 
 	@Test
 	fun `apps of another user are clones`() {
-		install(1_010_200, "com.example.a", "A")
-		assertEquals(context.getString(R.string.app_clone, "A"), packages.find(1_010_200, null, null).label)
+		install(10_200, "com.example.a", "A")
+		// Android only allows apps to look up the UIDs of their own user.
+		assertNull(context.packageManager.getPackagesForUid(1_010_200))
+		fun clone(uid: Int, label: String, packageName: String?) = AppInfo(uid, context.getString(R.string.app_clone, label), packageName)
+		assertEquals(clone(1_010_200, "A", "com.example.a"), packages.find(1_010_200, null, null))
+		// not installed by this user
+		assertEquals(clone(1_010_201, "com.example.b", "com.example.b"), packages.find(1_010_201, null, "com.example.b"))
+		assertEquals(clone(1_010_202, context.getString(R.string.app_unknown), null), packages.find(1_010_202, null, null))
 	}
 
 	@Test
@@ -72,7 +78,6 @@ class DataTest {
 	fun `an app that was installed again has another UID`() {
 		install(10_310, "com.example.a", "A")
 		assertEquals(packages.find(10_310, null, null), packages.find(10_309, null, "com.example.a"))
-		assertEquals(context.getString(R.string.app_removed, "A"), packages.find(1_010_309, null, "com.example.a").label)
 	}
 
 	@Test

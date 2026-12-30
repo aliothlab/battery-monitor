@@ -87,6 +87,7 @@
 	<string name="uid_system">Android 系统</string>
 	<string name="uid_process">系统进程（UID %1$d）</string>
 	<string name="app_removed">%1$s（已卸载）</string>
+	<string name="app_unknown">未知应用</string>
 	<string name="apps_removed">已卸载的应用</string>
 
 	<string name="process_system">系统服务</string>

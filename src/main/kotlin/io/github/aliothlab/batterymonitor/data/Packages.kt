@@ -34,25 +34,31 @@ class Packages(private val context: Context) : Catalog {
 		val id = uid % PER_USER
 		if (id == Process.ROOT_UID) return AppInfo(uid, context.getString(R.string.uid_root), null)
 		if (id == Process.SYSTEM_UID) return AppInfo(uid, context.getString(R.string.uid_system), null)
-		val packages = pm.getPackagesForUid(uid).orEmpty().sorted()
+		// An app has the same ID for all users. Android does not tell what other users have installed.
+		val packages = pm.getPackagesForUid(Process.myUid() / PER_USER * PER_USER + id).orEmpty().sorted()
 		// Several packages can share a UID.
 		val main = packages.find { pm.getLaunchIntentForPackage(it) != null } ?: packages.firstOrNull()
 			?: return if (isApp(uid)) missing(uid, packageName) else AppInfo(uid, process?.let { owner(it).label } ?: context.getString(R.string.uid_process, id), null)
 		val label = label(main) ?: main
-		return AppInfo(uid, if (isOwn(uid)) label else context.getString(R.string.app_clone, label), main)
+		return if (isOwn(uid)) AppInfo(uid, label, main) else foreign(uid, label, main)
 	}
 
-	/** An app that no longer has this [uid]. */
+	/** An app of another user. */
+	private fun foreign(uid: Int, label: String, packageName: String?) = AppInfo(uid, context.getString(R.string.app_clone, label), packageName)
+
+	/** An app that this user has not installed with this [uid]. */
 	private fun missing(uid: Int, packageName: String?): AppInfo {
-		if (packageName == null) return AppInfo(uid, context.getString(R.string.apps_removed), null, true)
-		val info = info(packageName)
+		val info = packageName?.let(::info)
 		val label = info?.loadLabel(pm)?.toString() ?: packageName
-		// It has got another UID when it was installed again.
-		if (isOwn(uid) && info != null && info.flags and ApplicationInfo.FLAG_INSTALLED != 0) return AppInfo(info.uid, label, packageName)
-		return AppInfo(uid, context.getString(R.string.app_removed, label), packageName, true)
+		return when {
+			// It is unknown whether the other user still has it.
+			!isOwn(uid) -> foreign(uid, label ?: context.getString(R.string.app_unknown), packageName)
+			label == null -> AppInfo(uid, context.getString(R.string.apps_removed), null, true)
+			// It has got another UID when it was installed again.
+			info != null && info.flags and ApplicationInfo.FLAG_INSTALLED != 0 -> AppInfo(info.uid, label, packageName)
+			else -> AppInfo(uid, context.getString(R.string.app_removed, label), packageName, true)
+		}
 	}
-
-	private fun isOwn(uid: Int) = uid / PER_USER == context.applicationInfo.uid / PER_USER
 
 	/** Also finds apps that are only installed for another user, or were uninstalled while the system has kept their data. */
 	private fun info(packageName: String) = try {
@@ -75,6 +81,9 @@ class Packages(private val context: Context) : Catalog {
 
 /** Users that are defined in android_filesystem_config.h, except for those that anyone can use (AID_OEM_RESERVED). */
 private fun isSystem(id: Int) = id != Process.ROOT_UID && id < Process.FIRST_APPLICATION_UID && id !in 2_900..2_999 && id !in 5_000..5_999
+
+/** Whether the [uid] belongs to the user of this app. */
+fun isOwn(uid: Int) = uid / PER_USER == Process.myUid() / PER_USER
 
 fun isApp(uid: Int) = uid % PER_USER >= Process.FIRST_APPLICATION_UID
 
