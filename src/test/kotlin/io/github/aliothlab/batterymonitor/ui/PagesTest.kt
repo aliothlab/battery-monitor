@@ -303,6 +303,23 @@ class PagesTest {
 		reach(text(R.string.uid_root))
 	}
 
+	/** The time in milliseconds after which the load is displayed. */
+	private fun wait(root: Boolean): Long {
+		start { this.root = root }
+		screen.waitUntil(10_000) { app.live.load != null }
+		return app.phone.time
+	}
+
+	@Test
+	fun `the load is displayed soon`() = check(wait(false) <= 3_000)
+
+	@Test
+	fun `the load is displayed soon with root, and then by process`() {
+		check(wait(true) <= 3_000)
+		check(app.live.apps.none { it.owner.label == "exampled" })
+		reach("exampled")
+	}
+
 	@Test
 	fun `a load that is not from now is not displayed`() {
 		start { duration = 200_000 }

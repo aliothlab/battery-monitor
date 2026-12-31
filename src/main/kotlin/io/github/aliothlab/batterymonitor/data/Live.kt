@@ -63,13 +63,29 @@ class Live(private val source: Source, private val catalog: Catalog, private val
 		}
 		source.root()?.use { root ->
 			launch { repeat(FAST) { input = if (battery?.plugged == true) root.input() else null } }
-			repeat(SLOW) { show(root.load()) { catalog.owner(it) } }
+			show(root.load()) { catalog.owner(it) }
+			// The next measurement of the processes takes a while.
+			preview()
+			while (true) {
+				delay(SLOW)
+				show(root.load()) { catalog.owner(it) }
+			}
 		}
-		while (true) {
-			show(attempt { source.load() }) { catalog.owner(it) }
-			delay(if (load == null) SLOW else SAMPLE)
+		preview()
+		delay(SLOW)
+		repeat(SAMPLE) { sample() }
+	}
+
+	/** Shows the use of the CPU as soon as possible, unless it is already known. The first measurement only starts the period of the second one. */
+	private suspend fun preview() {
+		if (load == null) sample()
+		if (load == null) {
+			delay(FAST)
+			sample()
 		}
 	}
+
+	private suspend fun sample() = show(attempt { source.load() }) { catalog.owner(it) }
 
 	private suspend fun repeat(interval: Long, action: suspend () -> Unit): Nothing {
 		while (true) {
@@ -94,7 +110,7 @@ class Live(private val source: Source, private val catalog: Catalog, private val
 			return
 		}
 		// The first measurement also contains the time before.
-		if (all.duration !in FAST..LONGEST) return
+		if (all.duration !in SHORTEST..LONGEST) return
 		val owners = withContext(Dispatchers.IO) { all.shares.map { (key, share) -> AppLoad(owner(key), share) } }
 		load = all.total
 		apps = owners.groupBy({ it.owner }, { it.share }).map { AppLoad(it.key, it.value.sum()) }.sortedByDescending { it.share }
@@ -118,6 +134,9 @@ const val SLOW = 5_000L
 
 /** Time between two measurements of the CPU without root. The system adds each one to the battery history, whose size is limited. */
 private const val SAMPLE = 10_000L
+
+/** The shortest time for which a measurement of the CPU is meaningful. */
+private const val SHORTEST = FAST / 2
 
 /** The longest time for which a measurement of the CPU describes what happens now. */
 private const val LONGEST = 30_000L

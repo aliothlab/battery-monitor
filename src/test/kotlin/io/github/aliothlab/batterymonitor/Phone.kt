@@ -44,6 +44,11 @@ class FakeSource : Source {
 	var load: List<Pair<String, Double>>? = LOAD
 	/** Time in milliseconds for which the load was measured. */
 	var duration = 5_000L
+
+	/** The commands that have measured the load. The first result of each also contains the time before. */
+	private val measured = HashSet<String>()
+	private fun period(command: String) = if (measured.add(command)) 200_000 else duration
+
 	var throttled = false
 	/** Whether reading the history never ends. */
 	var slow = false
@@ -87,7 +92,7 @@ class FakeSource : Source {
 
 	/** By UID. The system has some more of them. */
 	override suspend fun load() = load?.let { load ->
-		CpuLoad(duration, TOTAL, load.groupBy({ (name, _) -> name.removePrefix("com.example.a").substringBefore(':').toIntOrNull() ?: if ('/' in name || name == "kworker") 0 else 1_000 + name.length }, { it.second }).mapValues { it.value.sum() })
+		CpuLoad(period("batterystats"), TOTAL, load.groupBy({ (name, _) -> name.removePrefix("com.example.a").substringBefore(':').toIntOrNull() ?: if ('/' in name || name == "kworker") 0 else 1_000 + name.length }, { it.second }).mapValues { it.value.sum() })
 	}
 
 	override suspend fun temperatures() = (temperatures ?: throw IOException()).run {
@@ -101,7 +106,7 @@ class FakeSource : Source {
 
 		override suspend fun input() = input?.times(course())
 
-		override suspend fun load() = load?.let { CpuLoad(duration, TOTAL, it.toMap()) }
+		override suspend fun load() = load?.let { CpuLoad(period("cpuinfo"), TOTAL, it.toMap()) }
 
 		override fun close() = Unit
 	} else null
