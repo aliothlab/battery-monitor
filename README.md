@@ -41,6 +41,8 @@ adb shell 'pm grant --user 0 io.github.aliothlab.batterymonitor android.permissi
 gradle testDebugUnitTest lintRelease assembleRelease
 ```
 
+版本号根据 Git 标签生成，需要完整的历史和标签。
+
 各种情况的预期结果见[测试矩阵](test-plan.md)。
 
 ## 许可证

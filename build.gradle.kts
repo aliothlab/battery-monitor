@@ -4,6 +4,8 @@ plugins {
 	alias(libs.plugins.compose)
 }
 
+fun git(vararg args: String) = providers.exec { commandLine("git", *args) }.standardOutput.asText.get().trim()
+
 android {
 	namespace = "io.github.aliothlab.batterymonitor"
 	compileSdk {
@@ -15,8 +17,9 @@ android {
 		applicationId = "io.github.aliothlab.batterymonitor"
 		minSdk = 37
 		targetSdk = 37
-		versionCode = 3
-		versionName = "1.0.1"
+		versionCode = git("rev-list", "--count", "HEAD").toInt()
+		// the last release and the number of commits since then
+		versionName = git("describe", "--always", "--dirty", "--match", "v*").removePrefix("v")
 	}
 
 	buildTypes {

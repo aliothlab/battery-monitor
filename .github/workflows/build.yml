@@ -25,16 +25,18 @@ jobs:
     permissions:
       contents: read
     steps:
+      # The version contains the number of commits since the last tag.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          fetch-depth: 0
           persist-credentials: false
 
+      # The version is determined by git describe, not by the name of the tag.
       - name: Check the tag
         if: github.ref_type == 'tag'
         run: |
-          version=$(sed -n 's/.*versionName = "\(.*\)"/\1/p' build.gradle.kts)
-          if [ "v$version" != "$GITHUB_REF_NAME" ]; then
-            echo "::error::The version is $version"
+          if [ "$(git describe --always --match 'v*')" != "$GITHUB_REF_NAME" ]; then
+            echo "::error::$GITHUB_REF_NAME is not an annotated tag, or not the newest of its commit"
             exit 1
           fi
 
