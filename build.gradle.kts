@@ -71,6 +71,11 @@ kotlin {
 	}
 }
 
+// Compose only needs it to iterate over paths, which the app does not do. The tests fail if this changes.
+configurations.configureEach {
+	exclude("androidx.graphics", "graphics-path")
+}
+
 dependencies {
 	implementation(libs.activity)
 	implementation(platform(libs.compose.bom))
