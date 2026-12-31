@@ -320,6 +320,57 @@ class PagesTest {
 		reach("exampled")
 	}
 
+	/** Opens the page of an app from the history. */
+	private fun openVideo() {
+		reach("Video")
+		screen.onNode(hasText("Video") and hasText(text(R.string.screen_time_of, ""), substring = true)).performClick()
+		waitFor(text(R.string.app_info))
+	}
+
+	/** Leaves the page in several ways and returns after a short time. The load must be displayed at once and be up to date soon. */
+	private fun returns(root: Boolean) {
+		val scenario = start { this.root = root }
+		fun check(leave: () -> Unit, back: () -> Unit) {
+			screen.waitUntil(10_000) { app.live.load != null }
+			leave()
+			screen.waitForIdle()
+			val before = checkNotNull(app.live.load)
+			app.phone.total = before + 1
+			val time = app.phone.time
+			back()
+			screen.waitForIdle()
+			check(app.live.load != null)
+			screen.waitUntil(10_000) { app.live.load != before }
+			check(app.live.load == before + 1 && app.phone.time - time <= 1_000)
+		}
+		val back = { scenario.onActivity { it.onBackPressedDispatcher.onBackPressed() }; Unit }
+		check({ open(R.string.history) }, back)
+		check({ open(R.string.history); openVideo() }, { back(); screen.waitForIdle(); open(R.string.now) })
+		check({ open(R.string.battery) }, { open(R.string.now) })
+		check({ scenario.moveToState(Lifecycle.State.CREATED) }, { scenario.moveToState(Lifecycle.State.RESUMED) })
+	}
+
+	@Test
+	fun `the load is displayed at once after a short absence`() = returns(false)
+
+	@Test
+	fun `the load is displayed at once after a short absence with root`() = returns(true)
+
+	@Test
+	fun `the load is not displayed at once after a long absence`() {
+		start { root = false }
+		screen.waitUntil(10_000) { app.live.load != null }
+		open(R.string.history)
+		screen.waitForIdle()
+		app.phone.time += 60_000
+		app.phone.duration = 60_000
+		open(R.string.now)
+		screen.waitForIdle()
+		check(app.live.load == null)
+		app.phone.duration = 1_000
+		screen.waitUntil(10_000) { app.live.load != null }
+	}
+
 	@Test
 	fun `the about page does not interrupt the measurements`() {
 		start()

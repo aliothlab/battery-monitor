@@ -42,6 +42,8 @@ class FakeSource : Source {
 	var input: Double? = null
 	/** Null if it is not measured. */
 	var load: List<Pair<String, Double>>? = LOAD
+	/** The load of all processes in percent. */
+	var total = 23.4
 	/** Time in milliseconds for which the load was measured. */
 	var duration = 5_000L
 
@@ -62,7 +64,6 @@ class FakeSource : Source {
 
 	/** Time in milliseconds, which passes with every measurement of the battery. */
 	var time = 0L
-		private set
 
 	/** Whether the measurements change with the time. */
 	var moving = false
@@ -92,7 +93,7 @@ class FakeSource : Source {
 
 	/** By UID. The system has some more of them. */
 	override suspend fun load() = load?.let { load ->
-		CpuLoad(period("batterystats"), TOTAL, load.groupBy({ (name, _) -> name.removePrefix("com.example.a").substringBefore(':').toIntOrNull() ?: if ('/' in name || name == "kworker") 0 else 1_000 + name.length }, { it.second }).mapValues { it.value.sum() })
+		CpuLoad(period("batterystats"), total, load.groupBy({ (name, _) -> name.removePrefix("com.example.a").substringBefore(':').toIntOrNull() ?: if ('/' in name || name == "kworker") 0 else 1_000 + name.length }, { it.second }).mapValues { it.value.sum() })
 	}
 
 	override suspend fun temperatures() = (temperatures ?: throw IOException()).run {
@@ -106,13 +107,11 @@ class FakeSource : Source {
 
 		override suspend fun input() = input?.times(course())
 
-		override suspend fun load() = load?.let { CpuLoad(period("cpuinfo"), TOTAL, it.toMap()) }
+		override suspend fun load() = load?.let { CpuLoad(period("cpuinfo"), total, it.toMap()) }
 
 		override fun close() = Unit
 	} else null
 }
-
-private const val TOTAL = 23.4
 
 /** Share of the CPU time in percent. */
 private val LOAD = listOf(

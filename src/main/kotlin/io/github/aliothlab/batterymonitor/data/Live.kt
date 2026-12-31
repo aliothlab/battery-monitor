@@ -45,13 +45,16 @@ class Live(private val source: Source, private val catalog: Catalog, private val
 	var apps by mutableStateOf(emptyList<AppLoad>())
 		private set
 
+	/** When [load] was measured. */
+	private var measured = 0L
+
 	/** The power in W that the phone receives from the charger, or null if unknown. Requires root. */
 	var input by mutableStateOf<Double?>(null)
 		private set
 
 	/** Updates the state until it is cancelled. */
 	suspend fun follow(): Unit = coroutineScope {
-		load = null
+		if (clock() - measured > LONGEST) load = null
 		launch { repeat(FAST) { measure() } }
 		while (source.access() != AccessState.ALLOWED) delay(FAST)
 		launch {
@@ -65,7 +68,7 @@ class Live(private val source: Source, private val catalog: Catalog, private val
 			launch { repeat(FAST) { input = if (battery?.plugged == true) root.input() else null } }
 			show(root.load()) { catalog.owner(it) }
 			// The next measurement of the processes takes a while.
-			preview()
+			if (load == null) preview()
 			while (true) {
 				delay(SLOW)
 				show(root.load()) { catalog.owner(it) }
@@ -76,9 +79,9 @@ class Live(private val source: Source, private val catalog: Catalog, private val
 		repeat(SAMPLE) { sample() }
 	}
 
-	/** Shows the use of the CPU as soon as possible, unless it is already known. The first measurement only starts the period of the second one. */
+	/** Shows the use of the CPU as soon as possible. If the last measurement was long ago, the first one only starts the period of the second one. */
 	private suspend fun preview() {
-		if (load == null) sample()
+		sample()
 		if (load == null) {
 			delay(FAST)
 			sample()
@@ -113,6 +116,7 @@ class Live(private val source: Source, private val catalog: Catalog, private val
 		if (all.duration !in SHORTEST..LONGEST) return
 		val owners = withContext(Dispatchers.IO) { all.shares.map { (key, share) -> AppLoad(owner(key), share) } }
 		load = all.total
+		measured = clock()
 		apps = owners.groupBy({ it.owner }, { it.share }).map { AppLoad(it.key, it.value.sum()) }.sortedByDescending { it.share }
 	}
 
