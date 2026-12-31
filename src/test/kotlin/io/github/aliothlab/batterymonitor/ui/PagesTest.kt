@@ -321,6 +321,19 @@ class PagesTest {
 	}
 
 	@Test
+	fun `the about page does not interrupt the measurements`() {
+		start()
+		screen.waitUntil(10_000) { app.live.load != null }
+		screen.onNode(hasContentDescription(text(R.string.about))).performClick()
+		screen.waitForIdle()
+		val time = app.phone.time
+		screen.mainClock.advanceTimeBy(60_000)
+		screen.waitForIdle()
+		check(app.phone.time - time >= 55_000)
+		check(app.store.records == null)
+	}
+
+	@Test
 	fun `a load that is not from now is not displayed`() {
 		start { duration = 200_000 }
 		screen.mainClock.advanceTimeBy(20_000)

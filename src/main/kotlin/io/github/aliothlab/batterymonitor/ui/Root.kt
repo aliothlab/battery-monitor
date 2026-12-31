@@ -33,12 +33,11 @@ fun Root(store: Store, live: Live, icons: Icons) = Theme {
 		if (stack.size > 1) stack = stack.dropLast(1)
 	}
 
-	// Only active while the app is visible.
+	// Only active while the app is visible. A page that covers the tab does not stop it, so the tab is up to date when the user returns.
 	val lifecycle = LocalLifecycleOwner.current.lifecycle
-	val now = tab == Tab.NOW && stack.last() == Page.Home
-	LaunchedEffect(now) {
+	LaunchedEffect(tab) {
 		lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
-			if (now) {
+			if (tab == Tab.NOW) {
 				launch { store.awaitAccess() }
 				live.follow()
 			} else store.follow()
