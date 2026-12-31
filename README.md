@@ -13,7 +13,7 @@ App 读取系统提供的数据，不在后台运行，不联网。
 
 ## 安装
 
-从 [Releases](https://github.com/aliothlab/battery-monitor/releases) 下载并安装 `battery-monitor.apk`。
+从 [Releases](https://github.com/aliothlab/battery-monitor/releases) 下载并安装 `battery-monitor.apk`。标有 Pre-release 的是预发布版，用于试用下一个版本。使用 Obtainium 更新时，默认只提示正式版。需要预发布版时，打开“包含预发行版”（Include prereleases）。
 
 首次使用需要授权一次。有 root 时可以在 App 中授权，否则在电脑上运行：
 
@@ -44,6 +44,28 @@ gradle testDebugUnitTest lintRelease assembleRelease
 版本号根据 Git 标签生成，需要完整的历史和标签。
 
 各种情况的预期结果见[测试矩阵](test-plan.md)。
+
+## 发布
+
+正式发布前先发布预发布版，在手机上试用。版本号为将要发布的版本加上 `-beta` 和编号，如 `1.0.2-beta1`。发现问题时，修改后发布 `1.0.2-beta2`。没有问题时，在同一个提交上发布 `1.0.2`。
+
+将发布说明写入一个 Markdown 文件，第一行为标题，如 `Battery Monitor 1.0.2 beta 1`，空一行后为正文。然后推送 `main` 和标签：
+
+```
+git push origin main
+git tag -a --cleanup=whitespace -F 发布说明.md v1.0.2-beta1
+git push origin v1.0.2-beta1
+```
+
+[`build.yml`](.github/workflows/build.yml) 编译、测试和签名后，将 APK 发布到 Releases 页面。
+
+不再需要的预发布版连同标签一起删除：
+
+```
+gh release delete v1.0.2-beta1 --cleanup-tag
+```
+
+已删除的编号不再使用，否则 Obtainium 不会向装过该版本的手机提示更新。
 
 ## 许可证
 
